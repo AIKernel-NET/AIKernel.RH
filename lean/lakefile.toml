@@ -12,3 +12,10 @@ git = "https://github.com/leanprover-community/mathlib4.git"
 [[lean_exe]]
 name = "primegenerator"
 root = "Main"
+
+# Opt-in test executable; the production defaultTargets remain unchanged.
+[[lean_exe]]
+name = "rh2_reference"
+root = "Reference"
+srcDir = "../tests/native_lean"
+moreLinkArgs = [".lake/build/rh2/reference_guard.o"]
