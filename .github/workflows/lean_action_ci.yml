@@ -1,0 +1,29 @@
+name: Lean Action CI
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          auto-config: 'false'
+          build: 'true'
+          test: 'false'
+          lint: 'false'
+      - name: Test the proof guard
+        run: python3 -B -m unittest discover -s scripts/tests -v
+      - name: Check all project proofs
+        run: python3 -B scripts/check_lean_proofs.py
