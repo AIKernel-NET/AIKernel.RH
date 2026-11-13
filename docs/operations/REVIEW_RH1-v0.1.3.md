@@ -3,6 +3,10 @@
 作業日: 2026-11-14。レビュー項目名の v0.1.3 は AIKernel 全体の基準を指し、
 RH のリリース番号を変更するものではない。
 
+追加改修後は、全 13 モジュールのビルド・未証明宣言検査と既存 16 件の回帰テストが
+すべて成功した。通常の `lake build` と C# ラッパーのビルドも成功し、初回の
+import 不整合による全体検証の未合格は解消した。
+
 ## 基準と変更範囲
 
 - `dev`: `cd2bce4b146b9909b05e7fe248e9f8c809e86c22`。
@@ -45,7 +49,7 @@ RH のリリース番号を変更するものではない。
 - 拒否: `warningAsError false` を設定した場合の未証明定理、型が合わない証明。
 - 拒否: `#guard_msgs (drop warning)` によって警告を抑制した未証明定理。
 
-## 検証結果
+## 初回検証結果（import 修正前）
 
 検証ログ: `D:/AIKernel/.codex_tmp/review-rh1-20261114/`。
 
@@ -65,10 +69,10 @@ NET / Core / Providers / Cuda13.0 / Control / Tools / Wasm / Demo / Doom の
 `.csproj` / `.props` / `.targets` から RH への参照は見つからなかった。
 RH の C# ラッパーとその参照元を検証対象とした。C の差分試験は RH2 の対象。
 
-## 新たに確認した既存の問題と取り込み条件
+## 初回検証で見つかった import 不整合
 
-次の 2 ファイルは `Mathlib.LinearAlgebra.LinearIndependent` を import するが、
-固定中の mathlib に対応する `Mathlib/LinearAlgebra/LinearIndependent.lean` が存在しない。
+次の 2 ファイルは `Mathlib.LinearAlgebra.LinearIndependent` を import していたが、
+固定中の mathlib に対応する `Mathlib/LinearAlgebra/LinearIndependent.lean` は存在しなかった。
 
 - `lean/ILA/Provider/Provider.lean`
 - `lean/ILA/Primegenerator/Provider.lean`
@@ -78,12 +82,35 @@ RH の C# ラッパーとその参照元を検証対象とした。C の差分�
 
 既定の `lake build` は `Main` から到達するモジュールのみをビルドするため、
 S0 と今回の基準ビルドでは検出されなかった。全ソースを対象にした検証で顕在化した
-既存の不整合であり、RH1 では import の書き換えや検査対象の除外をしていない。
-このままでは新しい CI の全ソース検査は成功しない。取り込み前に別項目として
-依存の整合を修正し、全ソース検査が成功することを確認する必要がある。
+既存の不整合だった。初回コミット `86f96e23066db74e89bcdbe4eab6923940c74f81` では、
+新たに発見した問題は修正せず報告する方針に従い、import の書き換えや検査対象の
+除外を行わず、全体検証を未合格として報告した。
 
-RH1 の CI 配置と検査機構は実装したが、全体検証の合格条件は未達である。
-人間がこの新規発見の問題の修正範囲を判断した後、別項目で対応する。
+## 追加依頼による import 修正（2026-11-14）
+
+ユーザーの「Provider.lean 2 件の import 不整合を修正し、全体検証が通ることを確認」
+という追加依頼に基づき、既存の `review/RH1` 上で継続修正した。
+
+両ファイルの import を `Mathlib.LinearAlgebra.LinearIndependent.Defs` に変更した。
+固定中の mathlib の同モジュールには `LinearIndependent` の定義がある。
+また、必要な `Module ℚ ℝ` を標準の `DivisionRing.toRatAlgebra` から解決するため、
+`Mathlib.Algebra.Algebra.Rat` を明示的に import した。定義元の移動だけを直した段階では
+このインスタンスが不足することをビルドで確認し、同じ 2 ファイルの import 依存として補った。
+`UniformPhaseProvider` のフィールドや数学的意味、Lean / mathlib の版とマニフェスト、
+既存テストと検査対象は変更していない。
+
+追加テストは作成せず、既存の全 13 モジュールの検査で修正した 2 ファイルも検証する。
+検証ログ: `D:/AIKernel/.codex_tmp/review-rh1-imports-20261114/`。
+
+| 検証 | 結果 |
+|---|---|
+| `cd lean; lake build` | 成功、5,892 ジョブ |
+| `python -B scripts/check_lean_proofs.py` | 成功、終了コード 0。全 13 モジュールのビルド（2,958 ジョブ）と全ソースの未証明宣言検査が合格 |
+| `python -B -m unittest discover -s scripts/tests -v` | 16 件すべて成功、749.980 秒 |
+| C# SmokeTest プロジェクトの Release build（Native への参照を含む） | 成功、警告 0 / エラー 0 |
+| 同プロジェクトの `dotnet test -c Release --no-build` | 終了コード 0。テスト SDK を持たない実行ファイルのため、テストケースの実行数としては数えない |
+
+GitHub Actions / Ubuntu の実行は対象外であり、Windows 上のローカル検証である。
 レビュー計画上の次項目は RH2。`dev` への取り込み・push・PR・公開は行わない。
 
 ## 参照

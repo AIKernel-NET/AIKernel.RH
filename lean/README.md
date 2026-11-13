@@ -34,5 +34,6 @@ A build, import, elaboration, or proof-guard failure fails the check. There is n
 allowlist of failing project files. This is a project-source check, not an
 independent audit of mathlib or a proof of the external C implementations.
 
-Known issues discovered by the first full check are recorded in
+Validation results, including the follow-up corrections to the Provider imports,
+are recorded in
 [`REVIEW_RH1-v0.1.3.md`](../docs/operations/REVIEW_RH1-v0.1.3.md).

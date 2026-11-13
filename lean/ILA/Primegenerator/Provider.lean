@@ -1,4 +1,5 @@
-import Mathlib.LinearAlgebra.LinearIndependent
+import Mathlib.Algebra.Algebra.Rat
+import Mathlib.LinearAlgebra.LinearIndependent.Defs
 import Mathlib.Data.Real.Basic
 
 namespace ILA.Provider
