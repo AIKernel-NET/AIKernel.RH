@@ -1,0 +1,35 @@
+name: Native and Lean differential tests
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  differential:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          auto-config: 'false'
+          build: 'true'
+          test: 'false'
+          lint: 'false'
+      - name: Configure differential tests
+        run: cmake -S native/AIKernel_RH -B build/rh2 -DCMAKE_BUILD_TYPE=Release -DAIKERNEL_RH_BUILD_DIFFERENTIAL_TESTS=ON
+      - name: Build native libraries
+        run: cmake --build build/rh2 --config Release
+      - name: Compare C with Lean and check the negative control
+        run: ctest --test-dir build/rh2 -C Release --output-on-failure -V
