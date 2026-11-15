@@ -52,8 +52,12 @@ void map_to_phase(
 `get_phase` returns the Lean `Phase.ofNat?` encoding: `none=0`, `pp=1`,
 `pm=2`, `mp=3`, `mm=4`. `get_phase_residue` is the raw `n % 24` value,
 `residue` is `n % 12`, and phase difference is the shortest circular distance
-on the 24-phase residue ring. `estimate_period` returns `24` for the current
-phase-residue map. For `search_stable_points`, `*count` is an input capacity
+on the 24-phase residue ring. `estimate_period` is a placeholder: it ignores its
+input and always returns the fixed residue-ring size `24`. The Lean
+`FFI.estimatePeriodU64` and C# `PrimePhaseNative.EstimatePeriod` have the same
+behavior. These functions do not estimate a period from data or prove a
+prime-wave period; the existing names and return value are retained for compatibility.
+For `search_stable_points`, `*count` is an input capacity
 and is replaced with the number of values written.
 
 ## Lean Boundary

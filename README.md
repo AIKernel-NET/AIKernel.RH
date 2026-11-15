@@ -1,222 +1,111 @@
 # AIKernel.RH
-Interface-Led Architecture for the Riemann Hypothesis リーマン予想のためのインターフェース主導アーキテクチャ
----
-## Overview / 概要
 
-**AIKernel.RH** is a research repository that applies **Interface-Led Architecture (ILA)** to the mathematical structure of the **Riemann Hypothesis (RH)**.
+Interface-Led Architecture for the Riemann Hypothesis — リーマン予想のためのインターフェース主導アーキテクチャ
 
-This project provides:
+AIKernel.RH is a research repository for Lean definitions and proofs, a native
+C prime/phase API, C# interop samples, and ILA research documents. It does not
+provide a proof of the Riemann Hypothesis. The current executable model counts
+nontrivial divisors; the prime-wave and equidistribution models remain research
+specifications.
 
-- A **formal proof architecture** in Lean 4
-    
-- **Numerical experiments** in C# (Prime-wave / Phase-transition model)
-    
-- **Specifications and papers** describing the ILA approach to RH
-    
-- A minimal mathematical contract: **IUniformPhaseProvider**
-    
+現行コードは、非自明約数の個数を干渉エネルギーとして扱う有限的なモデルです。
+論文の研究目標と、実装・検証済みの機能を以下で区別します。
 
-**AIKernel.RH** は、 **Interface-Led Architecture（ILA）** を数学へ適用し、 **リーマン予想（RH）をアーキテクチャとして再定義する**研究リポジトリです。
+## Current implementation / 現在の実装
 
-本プロジェクトは以下を提供します：
+| 領域 | 実装されている内容 | 参照先 |
+|---|---|---|
+| Lean | 位相、非自明約数の個数、局所場、素数・安定固定点の同値性、PG1224 の健全性・完全性 | [Lean README](lean/README.md) |
+| Native C | エネルギー・素数判定、位相、検索、バッチ処理の共有ライブラリ | [C ABI](docs/ffi-prime-phase-generator.md) |
+| C# | P/Invoke ラッパー、並列・分割バッチのサンプル、実 DLL を呼ぶコンソールスモークプログラム | [Native wrapper](csharp/AIKernel.RH.Native/PrimePhaseNative.cs)、[SmokeTest](csharp/AIKernel.RH.Native.SmokeTest/Program.cs) |
+| Provider | 周波数と ℚ 上の線形独立性を要求する `UniformPhaseProvider` クラスの定義 | [Lean source](lean/ILA/Provider/Provider.lean) |
+| Research | `IUniformPhaseProvider`、prime-wave、位相遷移、一様分布、相殺境界の仕様・論文 | [文書一覧](docs/README.md) |
 
-- Lean 4 による **形式的証明アーキテクチャ**
-    
-- C# による **素数波動・相転移モデルの数値実験**
-    
-- ILA に基づく RH 研究の **仕様書・論文**
-    
-- 最小の数学的契約：**IUniformPhaseProvider**
-    
+トーラス軌道の可視化、位相遷移シミュレーター、C# の
+`IUniformPhaseProvider` 実装・注入テストはまだありません。
+Lean の `UniformPhaseProvider` クラスも、一様分布や相殺境界の証明を含みません。
 
-## Purpose / 目的
+## Primality and model boundaries / 素数判定とモデルの範囲
 
-Traditional approaches to the Riemann Hypothesis treat it as a monolithic analytic problem. AIKernel.RH instead decomposes RH into **interfaces**, **contracts**, and **proof obligations**, following the principles of ILA and system governance.
+- 素数性の基準は Mathlib の `Nat.Prime` です。既存名
+  `ILA.Primegenerator.isPrime` は、その互換用の定義として残しています。
+  以前の「`n > 1` かつ非自明約数がない」という条件との同値性も証明しています。
+- `interferenceEnergy` は非自明約数の個数です。`0` と `1` でも値は `0` なので、
+  `isStableFixedPoint` は別途 `n > 1` を要求します。
+- `interferenceEnergy_fast` は同じ値を `Finset` で表した実装です。
+  この名前は計算量の改善を保証しません。
+- `PG12` / `PG24` の剰余候補は `2` と `3` を含みません。
+  `PG1224` は両者を明示的に含め、`Nat.Prime` による検証と組み合わせています。
+- `generates g n` は `g` に依存しない仕様上の素数性契約です。
+  `generatesImpl g n` は `g.generate n` を評価します。組み込みの `PG12` /
+  `PG24` / `PG1224` は候補と `Nat.Prime` の論理積を使います。
+- `Dynamic.lean` の `step` は、安定点を維持し、それ以外を `2` へ正規化するモデルです。
+  時間発展する prime-wave シミュレーターの実装ではありません。
 
-This repository aims to:
+### Period API / 周期 API
 
-- Separate **Provider / Observer / Operator / Contract** roles
-    
-- Formalize the minimal contract for prime-phase behavior
-    
-- Provide a Lean-based **Fail-Closed proof architecture**
-    
-- Enable reproducible experiments for prime-wave dynamics
-    
-- Bridge numerical intuition and formal proof
-    
+`FFI.estimatePeriodU64`、C の `estimate_period`、C# の
+`PrimePhaseNative.EstimatePeriod` は、**入力に関係なく常に `24` を返す仮実装**です。
+これは剰余環の固定サイズを返しており、入力データから周期を推定する機能や、
+素数波動の周期に関する証明を提供しません。既存の API 名と戻り値を維持しています。
 
-従来のリーマン予想研究は巨大なモノリスとして扱われてきました。 AIKernel.RH はこれを **インターフェースと契約に分解**し、 ILA とシステムガバナンスの原則に基づいて再構成します。
+## Build and check / ビルドと検証
 
-本リポジトリの目的：
+Lean と Mathlib の版は `lean/lean-toolchain` と `lean/lake-manifest.json` で固定します。
+elan を導入した環境で次を実行してください。
 
-- **Provider / Observer / Operator / Contract** の責務分離
-    
-- 素数位相の最小契約の形式化
-    
-- Lean による **Fail-Closed 型の証明アーキテクチャ**
-    
-- 素数波動モデルの再現可能な数値実験
-    
-- 数値的直感と形式的証明の橋渡し
-    
-
-## Repository Structure / リポジトリ構成
-
-コード
-
+```sh
+cd lean
+lake build
+lake exe primegenerator
 ```
+
+`lake build` はコンソールプログラムと `ReviewTests` の回帰証明を検証します。
+回帰証明には旧素数条件との同値性、`0` / `1` の除外、`2` / `3` の扱い、
+周期 API の仮実装の契約を含めます。これは全ソースを一括で import する検査ではありません。
+
+CMake 3.20 以上と C11 コンパイラーを使い、リポジトリ直下で C ライブラリをビルドします。
+
+```sh
+cmake -S native/AIKernel_RH -B build/native -DCMAKE_BUILD_TYPE=Release
+cmake --build build/native --config Release
+```
+
+Windows の Visual Studio 構成では、.NET 10 SDK で既存スモークプログラムを実行できます。
+
+```sh
+dotnet run --project csharp/AIKernel.RH.Native.SmokeTest -c Release -- build/native/Release/AIKernel_RH.dll
+```
+
+Linux の単一構成ビルドでは最後の引数を `build/native/libAIKernel_RH.so` に替えます。
+スモークプログラムは呼出し結果を表示するサンプルで、テスト SDK の単体テストではありません。
+本番 C ライブラリは独立した C 実装であり、Lean が生成したコードをリンクしていません。
+
+## Repository structure / リポジトリ構成
+
+```text
 AIKernel.RH/
-│
 ├── README.md
 ├── LICENSE
-│
-├── docs/                     ← Papers & specifications (CC-BY-4.0)
+├── docs/                       # 論文・仕様・研究記録
 │   ├── paper/
-│   └── diagrams/
-│       ├── architecture.png
-│       └── phase-diagram.png
-│
-├── lean/                     ← Lean 4 formal proof architecture (MIT)
-├── csharp/                   ← Numerical experiments (MIT) TBD
-
+│   ├── research-notes/
+│   └── diagrams/               # architecture.svg / phase-diagram.svg
+├── lean/                       # Lean 定義・証明・ReviewTests
+├── native/AIKernel_RH/          # C ABI と CMake
+└── csharp/                     # Native ラッパーと SmokeTest
 ```
 
-##  Core Concept: IUniformPhaseProvider
+## License / ライセンス
 
-### _素数位相の最小契約（Contract）_
+既存の区分は [LICENSE](LICENSE) を参照してください。
+`lean/`、`csharp/`、`scripts/` は MIT、`docs/` は CC-BY-4.0 と記載されています。
 
-This project introduces a minimal mathematical interface:
+## Contributions / コントリビューション
 
-コード
-
-```
-interface IUniformPhaseProvider
-```
-
-It defines:
-
-- Prime-mode frequencies
-    
-- Q-linear independence
-    
-- Asymptotic equidistribution on the N-torus
-    
-- Minimal cancellation bound (log log N)
-    
-
-This contract isolates prime-phase behavior from:
-
-- Analytic continuation
-    
-- Zero correlations
-    
-- Explicit formula assumptions
-    
-- RH-equivalent error terms
-    
-
-本プロジェクトの中心は、数学的最小契約：
-
-コード
-
-```
-IUniformPhaseProvider
-```
-
-これにより、素数位相の振る舞いを以下から完全に隔離します：
-
-- 解析接続
-    
-- 零点相関
-    
-- 明示公式の仮定
-    
-- RH 同値の誤差項
-    
-
-##  Numerical Experiments / 数値実験
-
-The C# implementation provides:
-
-- Prime-wave simulation
-    
-- Torus orbit visualization
-    
-- Phase-transition diagrams
-    
-- Mock Provider injection tests
-    
-
-C# 実装では以下を提供します：
-
-- 素数波動シミュレーション
-    
-- トーラス軌道の可視化
-    
-- 相転移ダイアグラム
-    
-- Mock Provider による契約検証
-    
-
-##  Formal Proof Architecture (Lean 4)
-
-### _形式的証明アーキテクチャ（Lean 4）_
-
-The Lean project formalizes:
-
-- The IUniformPhaseProvider contract
-    
-- Equidistribution requirements
-    
-- Cancellation bounds
-    
-- Conditional Proof Interface
-    
-- Fail-Closed proof boundaries
-    
-
-This enables a **machine-verifiable architecture** for future RH research.
-
-Lean プロジェクトでは以下を形式化します：
-
-- IUniformPhaseProvider 契約
-    
-- 一様分布要件
-    
-- 相殺バウンド
-    
-- 条件付き証明インターフェース
-    
-- Fail-Closed 証明境界
-    
-
-これにより、**機械検証可能な証明アーキテクチャ**が構築されます。
-
-##  License / ライセンス
-
-- **docs/** → CC-BY-4.0
-    
-- **lean/** → MIT
-    
-- **csharp/** → MIT
-    
-
-##  Contributions / コントリビューション
-
-Contributions are welcome in:
-
-- Lean formalization
-    
-- Numerical experiments
-    
-- Documentation
-    
-- Visualization
-    
-- Mathematical analysis
-    
+Lean の形式化、数値実験、可視化、文書改善、数学的解析への貢献を歓迎します。
+研究上の仮定、証明済みの命題、実装の範囲を明示してください。
 
 ## Author / 著者
 
-**Takuya Sogawa** AIKernel.NET ORCID: 0009-0009-7499-2595
+**Takuya Sogawa** — AIKernel.NET — ORCID: 0009-0009-7499-2595

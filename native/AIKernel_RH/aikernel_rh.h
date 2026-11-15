@@ -47,6 +47,8 @@ AIKERNEL_RH_API void search_stable_points(
 
 AIKERNEL_RH_API uint64_t get_phase_difference(uint64_t a, uint64_t b);
 
+/* Placeholder: ignores n and returns the fixed residue-ring size 24.
+ * This API does not estimate a period from input data. */
 AIKERNEL_RH_API uint64_t estimate_period(uint64_t n);
 
 AIKERNEL_RH_API void get_interference_energy_batch(

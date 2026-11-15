@@ -1,11 +1,15 @@
 # AIKernel Research Documentation  
 ### ILA Architecture / Prime Phase Generation System / Formal Lean 4 Models  
 **Author:** Takuya Sogawa 
-**Updated:** 2026-05-26
+**Updated:** 2026-11-16
 
 ---
 
 ## Overview
+
+現行コードの実装範囲は [リポジトリ README](../README.md) と
+[Lean README](../lean/README.md) を参照してください。論文・日付付き研究ノートは
+作成時点の仕様や計画を含み、現在の実装済み機能の一覧ではありません。
 
 この `docs/` ディレクトリは、AIKernel / ILA / Prime Phase Generation System に関する  
 **論文・研究ノート・設計文書・図表・実験ログ**を体系的にまとめた総合ドキュメント領域です。
@@ -104,8 +108,8 @@ Provider / Observer / Operator の抽象構造と Primegenerator との関係。
 
 - [ ] prime-wave operator の導入  
 - [ ] σₜ(n) の動的位相モデル（Dynamics）  
-- [ ] 干渉エネルギーの本物の定義に置き換え  
-- [ ] `prime_iff_stable_fixed_point` の構成的証明  
+- [ ] 非自明約数の個数から prime-wave 干渉モデルへの拡張
+- [x] `prime_iff_stable_fixed_point` の構成的証明（現在の約数モデル）
 - [ ] ILA Architecture 文書の追加  
 - [ ] Zenodo への研究ノート公開  
 

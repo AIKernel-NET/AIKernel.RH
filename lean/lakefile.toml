@@ -1,6 +1,6 @@
 name = "primegenerator"
 version = "0.1.0"
-defaultTargets = ["primegenerator"]
+defaultTargets = ["primegenerator", "ReviewTests"]
 
 [[lean_lib]]
 name = "ILA"   # ← srcDir を書かない
@@ -12,3 +12,7 @@ git = "https://github.com/leanprover-community/mathlib4.git"
 [[lean_exe]]
 name = "primegenerator"
 root = "Main"
+
+[[lean_lib]]
+name = "ReviewTests"
+roots = ["ReviewTests.RH3"]

@@ -9,13 +9,20 @@ open ILA.Provider
 def isStableFixedPoint (n : Nat) : Prop :=
   n > 1 ∧ interferenceEnergy n = 0
 
-/-- 従来の素数定義 -/
+/-- Compatibility name for the single primality predicate, Mathlib's `Nat.Prime`. -/
 def isPrime (n : Nat) : Prop :=
-  n > 1 ∧ ∀ m, 1 < m → m < n → n % m ≠ 0
+  Nat.Prime n
+
+/-- The previous divisor characterization is equivalent for every natural number. -/
+theorem isPrime_iff_no_nontrivial_divisors (n : Nat) :
+    isPrime n ↔ n > 1 ∧ ∀ m, 1 < m → m < n → n % m ≠ 0 := by
+  change Nat.Prime n ↔ _
+  simpa only [Nat.succ_le_iff, Nat.dvd_iff_mod_eq_zero] using
+    (Nat.prime_def_lt' (p := n))
 
 /-- PrimeGenerator が生成する値の固定点契約。 -/
 def generates (_g : PrimeGenerator) (n : Nat) : Prop :=
-  n > 1 ∧ ∀ m, 1 < m → m < n → n % m ≠ 0
+  isPrime n
 
 theorem interferenceEnergy_eq_zero_iff_no_nontrivial_divisors (n : Nat) :
     interferenceEnergy n = 0 ↔ ∀ m, 1 < m → m < n → n % m ≠ 0 := by
@@ -35,27 +42,21 @@ theorem PrimeGenerator_stable_sound
   (g : PrimeGenerator) (n : Nat) :
   generates g n → isStableFixedPoint n := by
   intro hgenerated
+  have hprime := (isPrime_iff_no_nontrivial_divisors n).1 hgenerated
   exact
-    ⟨hgenerated.1,
-      (interferenceEnergy_eq_zero_iff_no_nontrivial_divisors n).2 hgenerated.2⟩
+    ⟨hprime.1,
+      (interferenceEnergy_eq_zero_iff_no_nontrivial_divisors n).2 hprime.2⟩
 
 theorem PrimeGenerator_complete
   (g : PrimeGenerator) (n : Nat) :
   isPrime n → generates g n := by
   intro hprime
-  unfold isPrime at hprime
-  unfold generates
   exact hprime
 
 theorem PrimeGenerator_generates_iff_prime
   (g : PrimeGenerator) (n : Nat) :
   generates g n ↔ isPrime n := by
-  constructor
-  · intro hgenerated
-    unfold generates at hgenerated
-    unfold isPrime
-    exact hgenerated
-  · exact PrimeGenerator_complete g n
+  rfl
 
 theorem interferenceEnergy_nonneg (n : Nat) :
   0 ≤ interferenceEnergy n := by
@@ -67,7 +68,8 @@ theorem interferenceEnergy_pos_of_composite
   have hne : interferenceEnergy n ≠ 0 := by
     intro hzero
     apply hnot_prime
-    exact ⟨hgt, (interferenceEnergy_eq_zero_iff_no_nontrivial_divisors n).1 hzero⟩
+    exact (isPrime_iff_no_nontrivial_divisors n).2
+      ⟨hgt, (interferenceEnergy_eq_zero_iff_no_nontrivial_divisors n).1 hzero⟩
   exact Nat.pos_of_ne_zero hne
 
 theorem interferenceEnergy_divisor_monotone

@@ -11,7 +11,8 @@ open ILA.Provider
 -/
 theorem prime_iff_stable_fixed_point (n : Nat) :
   isPrime n ↔ isStableFixedPoint n := by
-  unfold isPrime isStableFixedPoint
+  rw [isPrime_iff_no_nontrivial_divisors n]
+  unfold isStableFixedPoint
   constructor
   · intro hprime
     exact ⟨hprime.1, (interferenceEnergy_eq_zero_iff_no_nontrivial_divisors n).2 hprime.2⟩
