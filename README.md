@@ -64,6 +64,11 @@ lake exe primegenerator
 回帰証明には旧素数条件との同値性、`0` / `1` の除外、`2` / `3` の扱い、
 周期 API の仮実装の契約を含めます。これは全ソースを一括で import する検査ではありません。
 
+全 Lean ソースのビルドと未証明宣言の検査は [Lean の検証手順](lean/README.md) を参照してください。
+本番 C API と独立した Lean 実行結果の比較、および意図的な誤実装の検出は
+[C / Lean 差分テスト](tests/native_lean/README.md) で行います。
+両検査のワークフローはリポジトリ直下の `.github/workflows/` にあります。
+
 CMake 3.20 以上と C11 コンパイラーを使い、リポジトリ直下で C ライブラリをビルドします。
 
 ```sh
@@ -93,7 +98,9 @@ AIKernel.RH/
 │   └── diagrams/               # architecture.svg / phase-diagram.svg
 ├── lean/                       # Lean 定義・証明・ReviewTests
 ├── native/AIKernel_RH/          # C ABI と CMake
-└── csharp/                     # Native ラッパーと SmokeTest
+├── csharp/                     # Native ラッパーと SmokeTest
+├── scripts/                    # Lean 全ソース検査と検査器の回帰テスト
+└── tests/native_lean/           # 独立 Lean 参照と C API の差分テスト
 ```
 
 ## License / ライセンス

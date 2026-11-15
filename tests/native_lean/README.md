@@ -30,8 +30,8 @@ The opt-in test loads the current production C source as a shared library; it
 does not link the generated Lean C into the production ABI. Lake builds the
 separate `rh2_reference` executable from the checked-out Lean sources. That
 executable does not link the production C library. CMake builds it before CTest;
-CTest never rebuilds or reuses an old JSON result. Its Lake target is opt-in;
-the existing production `defaultTargets` remain unchanged.
+CTest never rebuilds or reuses an old JSON result. Its Lake target is opt-in,
+separate from the default `primegenerator` and RH3 `ReviewTests` targets.
 CTest applies a 30-minute timeout to the entire test and its child processes.
 The build and reference evaluation have separate progress messages.
 
@@ -64,7 +64,8 @@ detail residue is **modulo 12**, while `get_phase_residue` is **modulo 24**, as
 specified in [`ffi-prime-phase-generator.md`](../../docs/ffi-prime-phase-generator.md).
 The test preserves that distinction. `estimate_period` currently returns the
 constant 24 in both implementations; agreement does not establish that it is a
-general period-estimation algorithm (RH3 remains separate).
+general period-estimation algorithm. RH3 documents this placeholder in the
+[repository README](../../README.md) and the ABI declarations.
 
 ## Inputs and checks
 
