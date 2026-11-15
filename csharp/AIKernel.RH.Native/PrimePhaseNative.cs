@@ -41,6 +41,9 @@ public static partial class PrimePhaseNative
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "get_phase_difference")]
     public static extern ulong GetPhaseDifference(ulong a, ulong b);
 
+    /// <summary>Placeholder returning the fixed residue-ring size 24; does not estimate a period from data.</summary>
+    /// <param name="n">Ignored by the current native implementation.</param>
+    /// <returns>Always 24.</returns>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "estimate_period")]
     public static extern ulong EstimatePeriod(ulong n);
 

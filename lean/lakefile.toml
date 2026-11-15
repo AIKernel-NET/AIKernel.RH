@@ -1,6 +1,6 @@
 name = "primegenerator"
 version = "0.1.0"
-defaultTargets = ["primegenerator"]
+defaultTargets = ["primegenerator", "ReviewTests"]
 
 [[lean_lib]]
 name = "ILA"   # ← srcDir を書かない
@@ -13,7 +13,11 @@ git = "https://github.com/leanprover-community/mathlib4.git"
 name = "primegenerator"
 root = "Main"
 
-# Opt-in test executable; the production defaultTargets remain unchanged.
+[[lean_lib]]
+name = "ReviewTests"
+roots = ["ReviewTests.RH3"]
+
+# Opt-in reference executable; built by the native differential-test CMake target.
 [[lean_exe]]
 name = "rh2_reference"
 root = "Reference"

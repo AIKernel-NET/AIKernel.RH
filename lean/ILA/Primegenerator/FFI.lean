@@ -82,6 +82,8 @@ def phaseDifferenceU64 (a b : UInt64) : UInt64 :=
   let backward := (pb + 24 - pa) % 24
   UInt64.ofNat (Nat.min forward backward)
 
+/-- Placeholder returning the fixed residue-ring size 24 for every input.
+This does not infer a period from data or establish a prime-wave period. -/
 @[export lean_estimate_period_u64]
 def estimatePeriodU64 (_n : UInt64) : UInt64 :=
   24
