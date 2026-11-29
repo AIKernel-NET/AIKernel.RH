@@ -29,6 +29,12 @@ This project provides:
 - 最小の数学的契約：**IUniformPhaseProvider**
     
 
+## Note on the research line / 研究ラインについての注記
+
+This repository publishes the v1.5.x implementation line of the RH research (Lean 4 proof architecture, C# numerical experiments, and specifications). The **RH Envelope** referenced by [AIKernel.Hatl](https://github.com/AIKernel-NET/AIKernel.Hatl) — the record format accepted by HATL v1 — belongs to the continuing research line whose public record is the Zenodo paper series (ORCID: https://orcid.org/0009-0009-7499-2595). The research tree pinned by HATL is not published in this repository. For the current state of HATL, see the AIKernel.Hatl repository.
+
+本リポジトリは、RH 研究の v1.5.x 実装ライン（Lean 4 による証明アーキテクチャ、C# による数値実験、仕様書）を公開するものです。[AIKernel.Hatl](https://github.com/AIKernel-NET/AIKernel.Hatl) が参照する **RH Envelope**（HATL v1 が受理した記録の形式）は、Zenodo の論文シリーズを公開記録とする継続中の研究ラインに属します。HATL が固定している研究ツリー自体は、本リポジトリでは公開していません。HATL の現在の状態は、AIKernel.Hatl リポジトリをご覧ください。
+
 ## Purpose / 目的
 
 Traditional approaches to the Riemann Hypothesis treat it as a monolithic analytic problem. AIKernel.RH instead decomposes RH into **interfaces**, **contracts**, and **proof obligations**, following the principles of ILA and system governance.
